@@ -1,22 +1,35 @@
-SET(PROJECT_NAME auto_exposure_control)
-CMAKE_MINIMUM_REQUIRED(VERSION 2.8.3)
-PROJECT(${PROJECT_NAME})
+cmake_minimum_required(VERSION 3.8)
+project(auto_exposure_control)
 
-#add_definitions(-DDEBUG_OUTPUT)
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-SET(CMAKE_BUILD_TYPE Release) # Release, RelWithDebInfo
-SET(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -O3 -march=native -std=c++11")
+if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+  add_compile_options(-Wall -Wextra -Wpedantic)
+endif()
 
-IF(DEFINED ENV{ARM_ARCHITECTURE})
-  message("ARM")
-  set( CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -mfpu=neon -mfpu=vfpv3" )
-  set( CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -mfpu=neon -mfpu=vfpv3" )
-ENDIF()
+find_package(ament_cmake REQUIRED)
 
-find_package(catkin_simple REQUIRED)
-catkin_simple(ALL_DEPS_REQUIRED)
+find_package(OpenCV REQUIRED HINTS /usr/local/lib)
 
-cs_add_library(${PROJECT_NAME} SHARED
+set(DEPENDENCIES
+  rclcpp
+  ament_index_cpp
+  photometric_camera
+  glog
+  Eigen3
+  )
+
+foreach(DEP IN LISTS DEPENDENCIES)
+  find_package(${DEP} REQUIRED)
+endforeach()
+
+# =====================================================================
+# Libraries
+# =====================================================================
+
+add_library(${PROJECT_NAME} SHARED
   src/auto_exposure_percentile.cpp
   src/auto_exposure_sweep.cpp
   src/auto_exposure_shim.cpp
@@ -25,17 +38,40 @@ cs_add_library(${PROJECT_NAME} SHARED
   src/auto_camera_settings.cpp
   src/auto_camera_settings_factory.cpp
   src/frame.cpp
-  include/auto_exposure_control/auto_exposure_percentile.h
-  include/auto_exposure_control/auto_exposure_sweep.h
-  include/auto_exposure_control/auto_exposure_shim.h
-  include/auto_exposure_control/auto_exposure_intensity.h
-  include/auto_exposure_control/auto_exp_utils.h
-  include/auto_exposure_control/fixed_size_buffer.h
-  include/auto_exposure_control/auto_camera_settings.h
-  include/auto_exposure_control/auto_camera_settings_factory.h
-  include/auto_exposure_control/frame.h
-  include/vikit/timer.h
-  include/vikit/params_helper.h
-)
+  )
+target_include_directories(${PROJECT_NAME} PUBLIC
+  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+  $<INSTALL_INTERFACE:include>
+  )
+target_link_libraries(${PROJECT_NAME}
+  glog::glog
+  ${OpenCV_LIBRARIES}
+  Eigen3::Eigen
+  )
+ament_target_dependencies(${PROJECT_NAME}
+  ${DEPENDENCIES}
+  )
+target_compile_definitions(${PROJECT_NAME} PRIVATE
+  GLOG_USE_GLOG_EXPORT
+  )
 
-cs_export()
+# =====================================================================
+# Install
+# =====================================================================
+
+install(TARGETS ${PROJECT_NAME}
+  EXPORT export_${PROJECT_NAME}
+  ARCHIVE DESTINATION lib
+  LIBRARY DESTINATION lib
+  RUNTIME DESTINATION bin
+  )
+
+install(DIRECTORY include/
+  DESTINATION include
+  )
+
+ament_export_targets(export_${PROJECT_NAME} HAS_LIBRARY_TARGET)
+ament_export_include_directories(include)
+ament_export_dependencies(${DEPENDENCIES})
+
+ament_package()

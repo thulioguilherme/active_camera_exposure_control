@@ -2,6 +2,9 @@
 
 #include <memory>
 
+#include <opencv2/opencv.hpp>
+#include <glog/logging.h>
+
 namespace cv
 {
 class Mat;

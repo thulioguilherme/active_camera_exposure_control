@@ -1,7 +1,5 @@
 #include "auto_exposure_control/auto_exp_utils.h"
 
-#include <vikit/timer.h>
-
 namespace auto_exposure_utils
 {
 std::ostream& operator<<(std::ostream& os, const Logger& st)

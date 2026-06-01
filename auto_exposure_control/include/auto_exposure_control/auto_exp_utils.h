@@ -7,7 +7,9 @@
 
 #include <glog/logging.h>
 
-#include "photometric_camera/photometric_model.h"
+#include <photometric_camera/photometric_model.h>
+
+#include "vikit/timer.h"
 
 namespace auto_exposure_utils
 {

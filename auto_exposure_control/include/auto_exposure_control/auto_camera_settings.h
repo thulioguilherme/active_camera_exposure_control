@@ -1,25 +1,36 @@
 #pragma once
 
-#include <thread>
-#include <mutex>
+#include <algorithm>
 #include <atomic>
+#include <chrono>
+#include <thread>
+#include <math.h>
+#include <mutex>
 #include <memory>
 #include <condition_variable>
 #include <array>
 #include <utility>  // std::pair
 #include <cstdint>  // std::uint8_t
+#include <iostream>
 
-#include <ros/node_handle.h>
-#include <opencv2/core/core.hpp>
 #include <Eigen/Core>
 
+#include <opencv2/core/core.hpp>
+#include <opencv2/imgproc/imgproc.hpp>
+#include <opencv2/highgui/highgui.hpp>
+
 #include <photometric_camera/photometric_model.h>
+
+#include <glog/logging.h>
 
 #include "auto_exposure_control/auto_exposure_percentile.h"
 #include "auto_exposure_control/auto_exposure_shim.h"
 #include "auto_exposure_control/auto_exposure_sweep.h"
 #include "auto_exposure_control/auto_exposure_intensity.h"
 #include "auto_exposure_control/frame.h"
+
+#include "vikit/timer.h"
+#include "vikit/params_helper.h"
 
 namespace auto_exposure
 {

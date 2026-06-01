@@ -2,11 +2,10 @@
 
 #include <string>
 #include <iostream>
-#include <glog/logging.h>
 #include <opencv2/core/core.hpp>
 #include <opencv2/highgui/highgui.hpp>
 
-#include <ros/package.h>
+#include <ament_index_cpp/get_package_share_directory.hpp>
 
 using namespace photometric_camera;
 
@@ -20,8 +19,11 @@ void testPhotometricModel()
   //  std::string data_dir =
   //      ros::package::getPath("radiometric_camera")+
   //      "/radiometric_calib/camera_25000742";
-  std::string data_dir =
-      ros::package::getPath("photometric_calib") + "/camera_25000742";
+  std::string package_share_directory = ament_index_cpp::get_package_share_directory("photometric_calib");
+  std::string data_dir = package_share_directory + "/camera_25000742";
+
+  /* std::string data_dir = */
+  /*     ros::package::getPath("photometric_calib") + "/camera_25000742"; */
   PhotometricModel::Ptr photometric_model =
       PhotometricModel::loadModel(data_dir, 1.0);
 
@@ -68,8 +70,9 @@ void testPhotometricModel()
               << ", f_deriv: " << photometric_model->fDeriv1(1.5) << std::endl;
 
     // get irradiance map
-    std::string img_file = ros::package::getPath("active_camera_control") +
-                           "/scripts/data/blur_synthetic/ref_img.png";
+    package_share_directory = ament_index_cpp::get_package_share_directory("active_camera_control");
+    std::string img_file = package_share_directory + "/scripts/data/blur_synthetic/ref_img.png";
+
     cv::Mat img = cv::imread(img_file, cv::IMREAD_GRAYSCALE);
     cv::namedWindow("img", cv::WINDOW_AUTOSIZE);
     cv::imshow("img", img);
@@ -91,8 +94,7 @@ void testPhotometricModel()
 
 }  // namespace
 
-int main(int argc, char** argv)
-{
+int main([[maybe_unused]] int argc, char** argv) {
   google::InitGoogleLogging(argv[0]);
   testPhotometricModel();
   return 0;

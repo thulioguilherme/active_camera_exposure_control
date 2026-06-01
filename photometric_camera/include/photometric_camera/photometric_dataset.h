@@ -5,7 +5,11 @@
 #include <iostream>
 #include <fstream>
 #include <unordered_map>
+#include <limits>
+
 #include <opencv2/opencv.hpp>
+
+#include <glog/logging.h>
 
 namespace photometric_camera
 {

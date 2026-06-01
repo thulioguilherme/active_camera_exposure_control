@@ -1,9 +1,5 @@
 #include "auto_exposure_control/auto_exposure_percentile.h"
 
-#include <fstream>
-
-#include <vikit/timer.h>
-
 namespace ae_utils = auto_exposure_utils;
 
 namespace auto_exposure
@@ -23,7 +19,7 @@ int AutoExposurePercentile::computeDesiredExposureWeightedGradient(
   {
     VLOG(45) << "Method: weighted gradient one shot";
     new_desired_exp_us =
-        computeDesiredExposureWeightedGradientOneShot(img, last_exp_us, gain_x);
+        computeDesiredExposureWeightedGradientOneShot(img, last_exp_us);
   }
   else
   {
@@ -318,7 +314,7 @@ int AutoExposurePercentile::computeDesiredExposureWeightedGradientInc(
 }
 
 int AutoExposurePercentile::computeDesiredExposureWeightedGradientOneShot(
-    const cv::Mat& img, const int last_exp_us, const float gain_x)
+    const cv::Mat& img, const int last_exp_us)
 {
   int new_exposure_time_us = last_exp_us;
 
@@ -334,33 +330,28 @@ int AutoExposurePercentile::computeDesiredExposureWeightedGradientOneShot(
 
   // perform accelerated gradient ascent
   int cur_exp_us = org_exp_us;
-  double last_update = 0.0;
-  for (int i = 0; i < max_iter; i++)
-  {
+  /* double last_update = 0.0; */
+  for (int i = 0; i < max_iter; i++) {
     int deriv_exp_us = cur_exp_us;
 
     // calcualte the point to evaluate gradient
     cv::Mat deriv_img;
-    if (std::fabs(deriv_exp_us - org_exp_us) < 10)
-    {
+    if (std::fabs(deriv_exp_us - org_exp_us) < 10) {
       deriv_img = img;
-    }
-    else
-    {
+    } else {
       cv::Mat deriv_exposure = org_irradiance_us * (deriv_exp_us * 1.0);
       photometric_model_->getImageFromExposure(deriv_exposure, &deriv_img);
     }
 
     // derivative
-    double deriv =
-        computeDWeightedGradientDExposure(deriv_img, deriv_exp_us, gain_x);
+    double deriv = computeDWeightedGradientDExposure(deriv_img, deriv_exp_us);
     VLOG(60) << "derivative: " << deriv;
 
     // update
     double new_update = options_.ga_rate * deriv;
 
     cur_exp_us += static_cast<int>(new_update);
-    last_update = new_update;
+    /* last_update = new_update; */
   }
 
   if (std::fabs(new_exposure_time_us - cur_exp_us) < options_.min_update)
@@ -377,7 +368,7 @@ int AutoExposurePercentile::computeDesiredExposureWeightedGradientOneShot(
 }
 
 double AutoExposurePercentile::computeDWeightedGradientDExposure(
-    const cv::Mat& img, const int exp_us, const float gain_x)
+    const cv::Mat& img, const int exp_us)
 {
   CHECK(photometric_model_);
   size_t px_cnt = static_cast<size_t>(img.cols * img.rows);

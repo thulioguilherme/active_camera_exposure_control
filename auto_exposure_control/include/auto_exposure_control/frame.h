@@ -3,6 +3,7 @@
 #include <memory>
 
 #include <opencv2/opencv.hpp>
+#include <glog/logging.h>
 
 namespace auto_exposure
 {

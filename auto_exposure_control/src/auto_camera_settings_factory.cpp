@@ -1,20 +1,13 @@
 #include "auto_exposure_control/auto_camera_settings_factory.h"
 
-#include <ros/package.h>
-#include <glog/logging.h>
-#include <photometric_camera/photometric_model.h>
-
-#include "auto_exposure_control/auto_camera_settings.h"
-#include "vikit/params_helper.h"
-
 namespace auto_exposure
 {
-void loadAutoCameraSettingsOptions(const ros::NodeHandle& pnh,
+void loadAutoCameraSettingsOptions(const rclcpp::Node::SharedPtr& node,
                                    AutoCameraOptions* options)
 {
   CHECK_NOTNULL(options);
 
-  std::string ae_method = vk::param<std::string>(pnh, "ae_method", "Intensity");
+  std::string ae_method = vk::param<std::string>(node, "ae_method", "Intensity");
   if (ae_method == "Fixed")
   {
     options->ae_method = AutoExposureMethod::kFixed;
@@ -49,150 +42,150 @@ void loadAutoCameraSettingsOptions(const ros::NodeHandle& pnh,
   }
 
   // basic settings
-  options->use_parallel_thread = vk::param<bool>(pnh, "use_parallel_thread", false);
-  options->pyramid_lvl = vk::param<int>(pnh, "pyramid_level", 3);
+  options->use_parallel_thread = vk::param<bool>(node, "use_parallel_thread", false);
+  options->pyramid_lvl = vk::param<int>(node, "pyramid_level", 3);
 
   // exposure time range
-  options->max_exp_time_us = vk::param<int>(pnh, "max_exp_time_us", 15000);
-  options->min_exp_time_us = vk::param<int>(pnh, "min_exp_time_us", 20);
+  options->max_exp_time_us = vk::param<int>(node, "max_exp_time_us", 15000);
+  options->min_exp_time_us = vk::param<int>(node, "min_exp_time_us", 20);
 
   // gain changing
-  options->auto_gain = vk::param<bool>(pnh, "auto_gain", true);
-  options->inc_gain_exp_us = vk::param<int>(pnh, "inc_gain_max_exp_us", 10000);
-  options->dec_gain_exp_us = vk::param<int>(pnh, "dec_gain_min_exp_us", 2000);
+  options->auto_gain = vk::param<bool>(node, "auto_gain", true);
+  options->inc_gain_exp_us = vk::param<int>(node, "inc_gain_max_exp_us", 10000);
+  options->dec_gain_exp_us = vk::param<int>(node, "dec_gain_min_exp_us", 2000);
   options->gain_change_step =
-      static_cast<float>(vk::param<double>(pnh, "gain_change_step", 0.5));
+      static_cast<float>(vk::param<double>(node, "gain_change_step", 0.5));
   options->max_gain =
-      static_cast<float>(vk::param<double>(pnh, "max_gain", 4.0));
+      static_cast<float>(vk::param<double>(node, "max_gain", 4.0));
   options->min_gain =
-      static_cast<float>(vk::param<double>(pnh, "min_gain", 1.0));
+      static_cast<float>(vk::param<double>(node, "min_gain", 1.0));
 
   // Method specific settings
   // options for Shim
   options->shim_options_.shim_display =
-      vk::param<bool>(pnh, "shim_display", false);
+      vk::param<bool>(node, "shim_display", false);
   options->shim_options_.shim_lambda =
-      vk::param<double>(pnh, "shim_lambda", 10.0);
+      vk::param<double>(node, "shim_lambda", 10.0);
   options->shim_options_.shim_delta =
-      vk::param<double>(pnh, "shim_delta", 0.11);
+      vk::param<double>(node, "shim_delta", 0.11);
   options->shim_options_.lowpass_desired_intensity_gain =
-      vk::param<double>(pnh, "shim_lowpass_gain", 0.3);
+      vk::param<double>(node, "shim_lowpass_gain", 0.3);
 
   // weighted gradient method
   options->perc_options.weighted_gradient_order =
-      vk::param<double>(pnh, "weighted_gradient_order", 5.0);
+      vk::param<double>(node, "weighted_gradient_order", 5.0);
   options->perc_options.weighted_gradient_pivotal =
-      vk::param<double>(pnh, "weighted_gradient_pivotal", 0.7);
+      vk::param<double>(node, "weighted_gradient_pivotal", 0.7);
   // gradient ascent settings
   options->perc_options.ga_rate =
-      vk::param<double>(pnh, "percentile_ga_rate", 0.7);
+      vk::param<double>(node, "percentile_ga_rate", 0.7);
   options->perc_options.min_update =
-      vk::param<int>(pnh, "percentile_min_update", 1);
+      vk::param<int>(node, "percentile_min_update", 1);
   // automatic ga rate
   options->perc_options.auto_ga_rate =
-      vk::param<bool>(pnh, "percentile_auto_ga_rate", true);
+      vk::param<bool>(node, "percentile_auto_ga_rate", true);
   options->perc_options.auto_ga_rate_multiplier =
-      vk::param<double>(pnh, "percentile_auto_ga_rate_multiplier", 1.0);
+      vk::param<double>(node, "percentile_auto_ga_rate_multiplier", 1.0);
   options->perc_options.gain_scaling =
-      vk::param<bool>(pnh, "percentile_gain_scaling", true);
+      vk::param<bool>(node, "percentile_gain_scaling", true);
   options->perc_options.ga_rate_profile =
-      vk::param<std::string>(pnh, "percentile_ag_profile",
-                             ros::package::getPath("auto_exposure_control") +
-                             "/params/ga_profile.txt");
+      vk::param<std::string>(node, "percentile_ag_profile",
+                             ament_index_cpp::get_package_share_directory("auto_exposure_control") +
+                             "/config/ga_profile.txt");
   // combine intensity based method
   options->perc_options.use_intensity_high_bound =
-      vk::param<int>(pnh, "percentile_intensity_high_bound", 190);
+      vk::param<int>(node, "percentile_intensity_high_bound", 190);
   options->perc_options.use_intensity_low_bound =
-      vk::param<int>(pnh, "percentile_intensity_low_bound", 70);
+      vk::param<int>(node, "percentile_intensity_low_bound", 70);
   options->perc_options.rate_over_comp_thresh =
-      vk::param<double>(pnh, "percentile_rate_over_comp_thresh", 0.5);
+      vk::param<double>(node, "percentile_rate_over_comp_thresh", 0.5);
   // accelerate monotonic slope
   options->perc_options.use_slope_comp =
-      vk::param<bool>(pnh, "percentile_use_slope_comp", true);
+      vk::param<bool>(node, "percentile_use_slope_comp", true);
   options->perc_options.slope_inc_thresh =
-      vk::param<double>(pnh, "percentile_slope_inc_thresh", 0.2);
+      vk::param<double>(node, "percentile_slope_inc_thresh", 0.2);
   options->perc_options.slope_inc_rate =
-      vk::param<double>(pnh, "percentile_slope_inc_rate", 1.2);
+      vk::param<double>(node, "percentile_slope_inc_rate", 1.2);
   // oneshot speed up
   options->perc_options.oneshot =
-      vk::param<bool>(pnh, "percentile_oneshot", false);
+      vk::param<bool>(node, "percentile_oneshot", false);
   options->perc_options.oneshot_maxiter =
-      vk::param<int>(pnh, "percentile_oneshot_maxiter", 2);
+      vk::param<int>(node, "percentile_oneshot_maxiter", 2);
 
   // sweep method
   options->sweep_options_.update_damping =
-      vk::param<double>(pnh, "sweep_update_damping", 0.2);
+      vk::param<double>(node, "sweep_update_damping", 0.2);
   options->sweep_options_.use_compensation_captured =
-      vk::param<bool>(pnh, "sweep_use_compensation_captured", true);
+      vk::param<bool>(node, "sweep_use_compensation_captured", true);
   options->sweep_options_.use_compensation_predicted =
-      vk::param<bool>(pnh, "sweep_use_compensation_predicted", true);
+      vk::param<bool>(node, "sweep_use_compensation_predicted", true);
   options->sweep_options_.max_exp_us =
-      vk::param<int>(pnh, "max_exp_time_us", 15000);
+      vk::param<int>(node, "max_exp_time_us", 15000);
   options->sweep_options_.min_exp_us =
-      vk::param<int>(pnh, "min_exp_time_us", 20);
+      vk::param<int>(node, "min_exp_time_us", 20);
   options->sweep_options_.over_comp_thresh =
-      vk::param<double>(pnh, "sweep_over_comp_thresh", 0.4);
+      vk::param<double>(node, "sweep_over_comp_thresh", 0.4);
   options->sweep_options_.under_comp_thresh =
-      vk::param<double>(pnh, "sweep_under_comp_thresh", 0.4);
+      vk::param<double>(node, "sweep_under_comp_thresh", 0.4);
 
   options->sweep_options_.weighted_gradient_order =
-      vk::param<double>(pnh, "weighted_gradient_order", 5.0);
+      vk::param<double>(node, "weighted_gradient_order", 5.0);
   options->sweep_options_.weighted_gradient_pivotal =
-      vk::param<double>(pnh, "weighted_gradient_pivotal", 0.5);
+      vk::param<double>(node, "weighted_gradient_pivotal", 0.5);
   options->sweep_options_.weighted_gradient_deriv_thresh =
-      vk::param<double>(pnh, "weighted_gradient_deriv_thresh", 10.0);
+      vk::param<double>(node, "weighted_gradient_deriv_thresh", 10.0);
 
   // over and under exposure compensation
   options->comp_options_.overexposure_active_thresh =
-      vk::param<double>(pnh, "over_compensation_active_thresh", 0.0);
+      vk::param<double>(node, "over_compensation_active_thresh", 0.0);
   options->comp_options_.overexposure_compensation_factor =
-      vk::param<double>(pnh, "over_compensation_factor", -3.0);
+      vk::param<double>(node, "over_compensation_factor", -3.0);
   options->comp_options_.overexposure_compensation_g_thresh =
-      vk::param<double>(pnh, "over_compensation_g_thresh", 0.5);
+      vk::param<double>(node, "over_compensation_g_thresh", 0.5);
   options->comp_options_.underexposure_active_thresh =
-      vk::param<double>(pnh, "under_compensation_active_thresh", 1.0);
+      vk::param<double>(node, "under_compensation_active_thresh", 1.0);
   options->comp_options_.underexposure_compensation_factor =
-      vk::param<double>(pnh, "under_compensation_factor", 3.0);
+      vk::param<double>(node, "under_compensation_factor", 3.0);
   options->comp_options_.underexposure_compensation_g_thresh =
-      vk::param<double>(pnh, "under_compensation_g_thresh", 0.8);
+      vk::param<double>(node, "under_compensation_g_thresh", 0.8);
   options->comp_options_.over_intensity_thresh = static_cast<uint8_t>(
-      vk::param<double>(pnh, "over_intensity_thresh", 252.0));
+      vk::param<double>(node, "over_intensity_thresh", 252.0));
   options->comp_options_.under_intensity_thresh = static_cast<uint8_t>(
-      vk::param<double>(pnh, "under_intensity_thresh", 10.0));
+      vk::param<double>(node, "under_intensity_thresh", 10.0));
 
 
 // patch/feature based method, need to use tracking information
 #ifdef USING_TRACKING_INFO
   options->blur_use_single_frame =
-      vk::param<bool>(pnh, "blur_use_single_frame", false);
+      vk::param<bool>(node, "blur_use_single_frame", false);
 
   options->radiometric_gradient_thresh =
-      vk::param<double>(pnh, "gradient_thresh", 700.0);
-  options->use_mean_gradient = vk::param<bool>(pnh, "use_mean_gradient", false);
-  options->use_weighted_mean = vk::param<bool>(pnh, "use_weighted_mean", false);
+      vk::param<double>(node, "gradient_thresh", 700.0);
+  options->use_mean_gradient = vk::param<bool>(node, "use_mean_gradient", false);
+  options->use_weighted_mean = vk::param<bool>(node, "use_weighted_mean", false);
   options->pivot_gradient_ratio =
-      vk::param<double>(pnh, "pivot_gradient_ratio", 0.5);
+      vk::param<double>(node, "pivot_gradient_ratio", 0.5);
   options->use_adaptive_ratio =
-      vk::param<bool>(pnh, "use_adaptive_ratio", true);
+      vk::param<bool>(node, "use_adaptive_ratio", true);
 
   options->use_gradient_ascent =
-      vk::param<bool>(pnh, "use_gradient_ascent", false);
+      vk::param<bool>(node, "use_gradient_ascent", false);
   options->exposure_change_step =
-      vk::param<double>(pnh, "exposure_change_step", 0.05f);
+      vk::param<double>(node, "exposure_change_step", 0.05f);
   options->gradient_ascent_rate =
-      vk::param<double>(pnh, "gradient_ascent_rate", 0.1f);
+      vk::param<double>(node, "gradient_ascent_rate", 0.1f);
 #endif
 }
 
 std::shared_ptr<AutoCameraSettings>
-makeAutoCameraSettings(const ros::NodeHandle& pnh)
+makeAutoCameraSettings(const rclcpp::Node::SharedPtr& node)
 {
   AutoCameraOptions options;
-  loadAutoCameraSettingsOptions(pnh, &options);
+  loadAutoCameraSettingsOptions(node, &options);
   std::string radiometric_calib_dir = vk::param<std::string>(
-      pnh,
+      node,
       "photometric_dir",
-      ros::package::getPath("photometric_calib") + "/camera_25000742");
+      "/camera_25000742");
   photometric_camera::PhotometricModel::Ptr photo_model =
       photometric_camera::PhotometricModel::loadModel(radiometric_calib_dir,
                                                       1.0);

@@ -3,6 +3,12 @@
 #include <string>
 #include <array>
 #include <memory>
+#include <iostream>
+#include <iomanip>  // for set precision
+#include <sstream>
+#include <fstream>
+#include <limits>
+
 #include <opencv2/core/core.hpp>
 
 #include <glog/logging.h>

@@ -1,9 +1,5 @@
 #include "photometric_camera/photometric_dataset.h"
 
-#include <limits>
-
-#include <glog/logging.h>
-
 namespace photometric_camera
 {
 void PhotometricDataset::init()

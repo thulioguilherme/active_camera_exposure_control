@@ -1,16 +1,5 @@
 #include "auto_exposure_control/auto_camera_settings.h"
 
-#include <iostream>
-#include <chrono>
-#include <algorithm>
-#include <math.h>
-
-#include <opencv2/imgproc/imgproc.hpp>
-#include <opencv2/highgui/highgui.hpp>
-#include <glog/logging.h>
-#include <vikit/timer.h>
-#include <vikit/params_helper.h>
-
 using namespace auto_exposure_utils;
 
 // utility functions

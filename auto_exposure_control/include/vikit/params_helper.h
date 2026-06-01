@@ -1,68 +1,79 @@
-/*
- * ros_params_helper.h
- *
- *  Created on: Feb 22, 2013
- *      Author: cforster
- *
- * from libpointmatcher_ros
- */
-
-#ifndef ROS_PARAMS_HELPER_H_
-#define ROS_PARAMS_HELPER_H_
+#pragma once
 
 #include <string>
-#include <ros/ros.h>
+#include <rclcpp/rclcpp.hpp>
 
-namespace vk {
-
-inline
-bool hasParam(const std::string& name)
+namespace vk
 {
-  return ros::param::has(name);
+
+inline bool hasParam(rclcpp::Node::SharedPtr& node, const std::string& name) {
+  return node->has_parameter(name);
 }
 
 template<typename T>
-T getParam(const std::string& name, const T& defaultValue)
+T getParam(
+    const rclcpp::Node::SharedPtr& node,
+    const std::string& name,
+    const T& default_value)
 {
-  T v;
-  if(ros::param::get(name, v))
-  {
-    ROS_INFO_STREAM("Found parameter: " << name << ", value: " << v);
-    return v;
-  }
-  else
-    ROS_WARN_STREAM("Cannot find value for parameter: " << name << ", assigning default: " << defaultValue);
-  return defaultValue;
+    T value;
+
+    if (!node->has_parameter(name)) {
+        node->declare_parameter<T>(name, default_value);
+    }
+
+    if (node->get_parameter(name, value))
+    {
+        RCLCPP_INFO_STREAM(
+            node->get_logger(),
+            "Found parameter: " << name
+            << ", value: " << value);
+
+        return value;
+    }
+
+    RCLCPP_WARN_STREAM(
+        node->get_logger(),
+        "Cannot find value for parameter: "
+        << name
+        << ", assigning default: "
+        << default_value);
+
+    return default_value;
 }
 
 template<typename T>
-T getParam(const std::string& name)
+T getParam(
+    const rclcpp::Node::SharedPtr& node,
+    const std::string& name)
 {
-  T v;
-  if(ros::param::get(name, v))
-  {
-    ROS_INFO_STREAM("Found parameter: " << name << ", value: " << v);
-    return v;
-  }
-  else
-    ROS_ERROR_STREAM("Cannot find value for parameter: " << name);
-  return T();
+    T value;
+
+    if (node->get_parameter(name, value))
+    {
+        RCLCPP_INFO_STREAM(
+            node->get_logger(),
+            "Found parameter: " << name
+            << ", value: " << value);
+
+        return value;
+    }
+
+    RCLCPP_ERROR_STREAM(
+        node->get_logger(),
+        "Cannot find value for parameter: "
+        << name);
+
+    return T();
 }
 
 template<typename T>
-T param(const ros::NodeHandle& nh, const std::string& name, const T& defaultValue)
+T param(
+    const rclcpp::Node::SharedPtr& node,
+    const std::string& name,
+    const T& default_value)
 {
-  if(nh.hasParam(name))
-  {
-    T v;
-    nh.param<T>(name, v, defaultValue);
-    ROS_INFO_STREAM("Found parameter: " << name << ", value: " << v);
-    return v;
-  }
-  ROS_WARN_STREAM("Cannot find value for parameter: " << name << ", assigning default: " << defaultValue);
-  return defaultValue;
+    return getParam<T>(node, name, default_value);
 }
 
 } // namespace vk
-
-#endif // ROS_PARAMS_HELPER_H_

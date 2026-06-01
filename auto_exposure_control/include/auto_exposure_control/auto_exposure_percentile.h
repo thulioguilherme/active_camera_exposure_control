@@ -1,5 +1,6 @@
 #pragma once
 
+#include <fstream>
 #include <memory>
 #include <vector>
 
@@ -7,6 +8,7 @@
 
 #include "auto_exposure_control/auto_exp_utils.h"
 #include "auto_exposure_control/fixed_size_buffer.h"
+#include "vikit/timer.h"
 
 namespace cv
 {
@@ -83,11 +85,9 @@ public:
                                                 const int last_exp_us,
                                                 const float gain_x = 1.0);
   int computeDesiredExposureWeightedGradientOneShot(const cv::Mat& img,
-                                                    const int last_exp_us,
-                                                    const float gain_x = 1.0);
+                                                    const int last_exp_us);
   double computeDWeightedGradientDExposure(const cv::Mat& img,
-                                           const int exp_us,
-                                           const float gain_x = 1.0);
+                                           const int exp_us);
 
   AutoExposurePercentileOptions options_;
   auto_exposure_utils::OverUnderExposureCompOptions comp_options_;

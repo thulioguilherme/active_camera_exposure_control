@@ -1,4 +1,8 @@
-# Active Exposure Control for Robust Visual Odometry in HDR Environments
+# Active Exposure Control for Robust Visual Odometry in HDR Environments (fork)
+
+## Changes from the original repository
+
+* Move the code to ROS2 Humble
 
 [![# Active Exposure Control for Robust Visual Odometry in HDR Environments](doc/images/eyecatcher.png)](https://youtu.be/TKJ8vknIXbM)
 

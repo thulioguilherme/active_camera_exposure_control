@@ -1,11 +1,5 @@
 #include "photometric_camera/photometric_model.h"
 
-#include <iostream>
-#include <iomanip>  // for set precision
-#include <sstream>
-#include <fstream>
-#include <limits>
-
 #ifdef USE_DOUBLE
 using real_t = double;
 #define CV_REAL_T CV_64F

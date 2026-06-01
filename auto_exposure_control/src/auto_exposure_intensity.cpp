@@ -1,8 +1,5 @@
 #include "auto_exposure_control/auto_exposure_intensity.h"
 
-#include <opencv2/opencv.hpp>
-#include <glog/logging.h>
-
 namespace auto_exposure
 {
 int AutoExposureIntensity::computeDesiredExposureTimeIntensity(

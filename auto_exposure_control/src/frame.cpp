@@ -1,8 +1,5 @@
 #include "auto_exposure_control/frame.h"
 
-#include <glog/logging.h>
-#include <opencv2/opencv.hpp>
-
 namespace utils
 {
 void createImgPyramid(const cv::Mat& img,

@@ -1,8 +1,5 @@
 #include "auto_exposure_control/auto_exposure_shim.h"
 
-#include <opencv2/opencv.hpp>
-#include <glog/logging.h>
-
 namespace auto_exposure
 {
 int AutoExposureShim::computeDesiredIntensityExposureShim(

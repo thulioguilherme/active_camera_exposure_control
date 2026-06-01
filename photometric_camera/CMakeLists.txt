@@ -1,36 +1,82 @@
-SET(PROJECT_NAME photometric_camera)
-CMAKE_MINIMUM_REQUIRED(VERSION 2.8.3)
-PROJECT(${PROJECT_NAME})
+cmake_minimum_required(VERSION 3.8)
+project(photometric_camera)
 
 add_definitions(-DUSE_DOUBLE)
 
-SET(CMAKE_BUILD_TYPE RelWithDebugInfo) # Release, RelWithDebInfo
-SET(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -O3 -march=native -std=c++11")
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-IF(DEFINED ENV{ARM_ARCHITECTURE})
-  message("ARM")
-  set( CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -mfpu=neon -mfpu=vfpv3" )
-  set( CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -mfpu=neon -mfpu=vfpv3" )
-ENDIF()
+if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+  add_compile_options(-Wall -Wextra -Wpedantic)
+endif()
 
-find_package(catkin_simple REQUIRED)
-catkin_simple(ALL_DEPS_REQUIRED)
-find_package(OpenCV REQUIRED)
+find_package(ament_cmake REQUIRED)
 
-find_package(OpenCV REQUIRED)
+find_package(OpenCV REQUIRED HINTS /usr/local/lib)
 
-cs_add_library(${PROJECT_NAME} SHARED
+set(DEPENDENCIES
+  ament_index_cpp
+  cv_bridge
+  image_transport
+  glog
+  )
+
+foreach(DEP IN LISTS DEPENDENCIES)
+  find_package(${DEP} REQUIRED)
+endforeach()
+
+# =====================================================================
+# Libraries
+# =====================================================================
+
+add_library(${PROJECT_NAME} SHARED
   src/photometric_model.cpp
   src/photometric_dataset.cpp
-  include/photometric_camera/photometric_model.h
-  include/photometric_camera/photometric_dataset.h
   )
-target_link_libraries(${PROJECT_NAME} ${OpenCV_LIBRARIES})
+target_include_directories(${PROJECT_NAME} PUBLIC
+  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+  $<INSTALL_INTERFACE:include>
+  )
+target_link_libraries(${PROJECT_NAME}
+  glog::glog
+  ${OpenCV_LIBRARIES}
+  )
+ament_target_dependencies(${PROJECT_NAME}
+  ${DEPENDENCIES}
+  )
 
-cs_add_executable(test_photometric_model tests/test_photometric_model.cpp)
+# =====================================================================
+# Executables
+# =====================================================================
+
+add_executable(test_photometric_model tests/test_photometric_model.cpp)
 target_link_libraries(test_photometric_model
-    ${PROJECT_NAME}
-    ${OpenCV_LIBRARIES}
+  ${PROJECT_NAME}
+  ${OpenCV_LIBRARIES}
 )
 
-cs_export()
+# =====================================================================
+# Install
+# =====================================================================
+
+install(TARGETS ${PROJECT_NAME}
+  EXPORT export_${PROJECT_NAME}
+  ARCHIVE DESTINATION lib
+  LIBRARY DESTINATION lib
+  RUNTIME DESTINATION bin
+  )
+
+install(TARGETS test_photometric_model
+  DESTINATION lib/${PROJECT_NAME}
+  )
+
+install(DIRECTORY include/
+  DESTINATION include
+  )
+
+ament_export_targets(export_${PROJECT_NAME} HAS_LIBRARY_TARGET)
+
+ament_export_include_directories(include)
+ament_export_dependencies(${DEPENDENCIES})
+ament_package()
